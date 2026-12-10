@@ -27,7 +27,7 @@ joschi ist ein Pizza Bistro in der Seilerstr. 40, 20359 Hamburg, im Stadtteil St
 - #1 wurst: Stracciatella-Käse, Basilikum, Mortadella, Pistazien, Rauke
 - #2 vegi: Tomate, Stracciatella-Käse, Olivenöl, frittierter Knoblauch, Rauke
 - #3 vegan: Tomate, Basilikum, Olivenöl, frittierte Kapern, frittierter Knoblauch, Pesto, gepickelte Zwiebel
-- #4 Kaki: Stracciatella-Käse, gehobelte Kaki, Crispy Chilli Öl, Koriander
+- spezial: kaki – Stracciatella-Käse, gehobelte Kaki, Crispy Chilli Öl, Koriander
 
 Kanonische Webseite: https://klapp.pizza/
 Letzte inhaltliche Aktualisierung: 2026-12-10
