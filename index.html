@@ -19,6 +19,7 @@
     <link rel="service-doc" type="application/json" href="https://klapp.pizza/.well-known/ai-plugin.json">
     <link rel="stylesheet" href="seasonal-content.css">
     <script src="seasonal-content.js"></script>
+    <script src="holiday-closure.js"></script>
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -392,6 +393,7 @@
                         </a>
                     <br>
                     <br>
+                    <p id="holiday-closure-notice" data-i18n="holiday_closure_notice" class="mb-4 text-base md:text-lg font-semibold text-joschi-green">Betriebsferien: Vom 20. Dezember 2026 bis einschließlich 5. Januar 2027 geschlossen. Ab Mittwoch, 6. Januar, sind wir wieder da.</p>
                     <h3 data-i18n="opening_hours_heading" class="text-xl md:text-2xl joschi-item-heading text-joschi-green">Öffnungszeiten</h3>
                     <p data-i18n-html="opening_hours_body" class="text-base md:text-lg joschi-item-description text-joschi-green mb-8 md:mb-10">
                     Mittwoch–Samstag 17–22 Uhr <br> Donnerstag | Freitag 12–14 Uhr 
@@ -613,6 +615,8 @@
             var reservationListEl = document.getElementById('reservierungs-liste');
             var submitButtonEl = formEl ? formEl.querySelector('button[type="submit"]') : null;
             var loginSubmitButtonEl = loginFormEl ? loginFormEl.querySelector('button[type="submit"]') : null;
+            var holidayClosure = window.JoschiHolidayClosure;
+            var holidayNoticeEl = document.getElementById('holiday-closure-notice');
             var maxInnen = 25;
             var maxAussen = 8;
 
@@ -623,6 +627,8 @@
                     contact_heading: 'kontakt',
                     map_link: '> Karte',
                     opening_hours_heading: 'Öffnungszeiten',
+                    holiday_closure_notice: 'Betriebsferien: Vom 20. Dezember 2026 bis einschließlich 5. Januar 2027 geschlossen. Ab Mittwoch, 6. Januar, sind wir wieder da.',
+                    time_hint_holiday: 'An diesem Tag haben wir Betriebsferien. Ab 6. Januar 2027 sind Reservierungen wieder möglich.',
                     opening_hours_body: 'Mittwoch–Samstag 17–22 Uhr <br> Donnerstag | Freitag 12–14 Uhr',
                     booking_heading: 'Buchungsanfragen & Feedback',
                     reserve_link: '> Reservieren',
@@ -681,6 +687,8 @@
                     contact_heading: 'contact',
                     map_link: '> Map',
                     opening_hours_heading: 'opening hours',
+                    holiday_closure_notice: 'Holiday break: Closed from 20 December 2026 through 5 January 2027. We reopen on Wednesday, 6 January.',
+                    time_hint_holiday: 'We are closed on this date. Reservations are available again from 6 January 2027.',
                     opening_hours_body: 'Wednesday–Saturday 5–10 pm <br> Thursday | Friday 12–2 pm',
                     booking_heading: 'booking requests & feedback',
                     reserve_link: '> Reserve',
@@ -828,6 +836,9 @@
 
             function getOpenTimesForDate(dateStr) {
                 // dateStr: YYYY-MM-DD
+                if (holidayClosure && holidayClosure.isClosed(dateStr)) {
+                    return [];
+                }
                 if (dateStr === '2026-04-26') {
                     return generateQuarterTimes(14 * 60, 20 * 60);
                 }
@@ -866,7 +877,8 @@
 
                 var times = getOpenTimesForDate(dateStr);
                 if (!times.length) {
-                    uhrzeitHinweisEl.textContent = t('time_hint_no_hours');
+                    uhrzeitHinweisEl.textContent = t(holidayClosure && holidayClosure.isClosed(dateStr)
+                        ? 'time_hint_holiday' : 'time_hint_no_hours');
                     return;
                 }
 
@@ -1057,6 +1069,9 @@
 
             // Init: min-date + defaults
             applyTranslations();
+            if (holidayNoticeEl && holidayClosure) {
+                holidayNoticeEl.hidden = !holidayClosure.shouldShowNotice();
+            }
             var today = new Date().toISOString().split('T')[0];
             datumEl.setAttribute('min', today);
 
@@ -1088,6 +1103,11 @@
                 var email = document.getElementById('email').value.trim();
                 var nachricht = document.getElementById('nachricht').value.trim();
                 var bereich = getBereich();
+
+                if (holidayClosure && holidayClosure.isClosed(datum)) {
+                    setStatus(t('time_hint_holiday'));
+                    return;
+                }
 
                 if (!name || !datum || !uhrzeit || !telefon || !email) {
                     setStatus(t('form_fill_required'));

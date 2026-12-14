@@ -1,3 +1,5 @@
+const { isClosed } = require('../holiday-closure');
+
 const MAX_PARTY_SIZE = {
   innen: 25,
   aussen: 8
@@ -45,7 +47,7 @@ function isValidDateString(dateStr) {
 }
 
 function getOpenTimesForDate(dateStr) {
-  if (!isValidDateString(dateStr)) {
+  if (!isValidDateString(dateStr) || isClosed(dateStr)) {
     return [];
   }
 
